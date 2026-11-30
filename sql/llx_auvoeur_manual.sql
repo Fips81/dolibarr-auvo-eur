@@ -1,7 +1,7 @@
 -- Manual year-level values of the EÜR (no cash flow: AfA, private car use, home office flat rate, ...)
 -- amount is always entered in the natural direction of the code (income codes: income, expense codes: expense)
 
-CREATE TABLE llx_eur_manual (
+CREATE TABLE llx_auvoeur_manual (
   rowid   integer AUTO_INCREMENT PRIMARY KEY,
   entity  integer DEFAULT 1 NOT NULL,
   year    integer NOT NULL,

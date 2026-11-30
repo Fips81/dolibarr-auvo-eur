@@ -1,5 +1,6 @@
 <?php
 /* Copyright (C) 2026 Michael Plas (Michi91)
+ * Copyright (C) 2026 auvo-design <r.vogel@auvo-design.de> (AuVo EÜR, modified version)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -8,8 +9,8 @@
  */
 
 /**
- * \file    eur/admin/setup.php
- * \ingroup eur
+ * \file    auvoeur/admin/setup.php
+ * \ingroup auvoeur
  * \brief   EÜR setup page
  */
 
@@ -60,7 +61,7 @@ require_once DOL_DOCUMENT_ROOT."/core/class/html.formsetup.class.php";
  * @var User $user
  */
 
-$langs->loadLangs(array("admin", "eur@eur"));
+$langs->loadLangs(array("admin", "auvoeur@auvoeur"));
 
 if (!$user->admin) {
 	accessforbidden();
@@ -70,10 +71,10 @@ $action = GETPOST('action', 'aZ09');
 $modulepart = GETPOST('modulepart', 'aZ09');
 
 $formSetup = new FormSetup($db);
-$item = $formSetup->newItem('EUR_KU_YEARS');
+$item = $formSetup->newItem('AUVOEUR_KU_YEARS');
 $item->cssClass = 'minwidth200';
-$formSetup->newItem('EUR_ZEHNTAGE_DEFAULT')->setAsYesNo();
-$formSetup->newItem('EUR_USTVA_DAUERFRIST')->setAsYesNo();
+$formSetup->newItem('AUVOEUR_ZEHNTAGE_DEFAULT')->setAsYesNo();
+$formSetup->newItem('AUVOEUR_USTVA_DAUERFRIST')->setAsYesNo();
 
 
 /*
@@ -88,7 +89,7 @@ if ($action == 'loadmapping') {
 		accessforbidden();
 	}
 	// The same idempotent file that runs on module activation
-	$result = run_sql(dol_buildpath('/eur/sql/data_eur.sql', 0), 1, $conf->entity, 1, '', 'default');
+	$result = run_sql(dol_buildpath('/auvoeur/sql/data_auvoeur.sql', 0), 1, $conf->entity, 1, '', 'default');
 	if ($result > 0) {
 		setEventMessages($langs->trans("EurMappingLoaded"), null, 'mesgs');
 	} else {
@@ -116,7 +117,7 @@ print '<br>';
 $nbaccounts = 0;
 $sql = "SELECT COUNT(*) as nb FROM ".$db->prefix()."accounting_category_account as ca";
 $sql .= " INNER JOIN ".$db->prefix()."c_accounting_category as c ON c.rowid = ca.fk_accounting_category";
-$sql .= " INNER JOIN ".$db->prefix()."c_accounting_report as r ON r.rowid = c.fk_report AND r.code = 'EUR' AND r.entity = ".((int) $conf->entity);
+$sql .= " INNER JOIN ".$db->prefix()."c_accounting_report as r ON r.rowid = c.fk_report AND r.code = 'AUVOEUR' AND r.entity = ".((int) $conf->entity);
 $resql = $db->query($sql);
 if ($resql && ($obj = $db->fetch_object($resql))) {
 	$nbaccounts = (int) $obj->nb;

@@ -1,5 +1,20 @@
 # ChangeLog
 
+## 1.2.0 (Beta) – AuVo EÜR
+
+Erste Version als **AuVo EÜR** (auvo-design), auf Grundlage von dolibarr-eur 1.1.2 von Michael Plas.
+
+- Eigener Name und eigene Modulnummer 194207 (Ordner `auvoeur`); eigene Einstellungen `AUVOEUR_…`, eigene
+  Tabelle `llx_auvoeur_manual` und eigener Bericht `AUVOEUR` für die Kontenzuordnung. Beide Module stören sich
+  nicht.
+- Beim ersten Aktivieren werden Einstellungen, Kontenzuordnung und manuelle Werte aus dem Modul „EÜR“
+  übernommen (nur ergänzend, das ursprüngliche Modul bleibt unberührt).
+- **Anlage EÜR 2026** nach dem BMF-Schreiben vom 01.09.2026: neue Zeilen 25–28 (Land- und Forstwirte),
+  Ausgaben ab Zeile 29, Summe Betriebsausgaben Zeile 76, Gewinnermittlung 77–98, Entnahmen/Einlagen 107/108;
+  Zeile 13 (nachrichtlich) als manueller Wert.
+- Prüfung C7 nennt die AfA-Zeilen des jeweiligen Formularjahres.
+- CI (PHP-Syntax, Sprachdateien, `tests/forms-tests.php`) und Release-ZIP per Tag.
+
 ## 1.1.2 (Beta)
 
 - Prüfung C6 (GWG-Grenze) vergleicht den Nettobetrag je Stück der Belegzeile, auch bei Kleinunternehmern

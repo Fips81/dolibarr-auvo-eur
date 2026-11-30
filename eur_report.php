@@ -1,5 +1,6 @@
 <?php
 /* Copyright (C) 2026 Michael Plas (Michi91)
+ * Copyright (C) 2026 auvo-design <r.vogel@auvo-design.de> (AuVo EÜR, modified version)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -8,8 +9,8 @@
  */
 
 /**
- * \file    eur/eur_report.php
- * \ingroup eur
+ * \file    auvoeur/eur_report.php
+ * \ingroup auvoeur
  * \brief   Anlage EÜR report: form lines, checks, manual values, PDF and CSV export
  */
 
@@ -51,7 +52,7 @@ if (!$res) {
 }
 
 require_once DOL_DOCUMENT_ROOT.'/core/lib/report.lib.php';
-dol_include_once('/eur/class/eur.class.php');
+dol_include_once('/auvoeur/class/eur.class.php');
 
 /**
  * @var Conf $conf
@@ -61,17 +62,17 @@ dol_include_once('/eur/class/eur.class.php');
  * @var User $user
  */
 
-$langs->loadLangs(array("compta", "accountancy", "eur@eur"));
+$langs->loadLangs(array("compta", "accountancy", "auvoeur@auvoeur"));
 
-if (!isModEnabled('eur') || !$user->hasRight('eur', 'report', 'read')) {
+if (!isModEnabled('auvoeur') || !$user->hasRight('auvoeur', 'report', 'read')) {
 	accessforbidden();
 }
-$canwrite = $user->hasRight('eur', 'report', 'write');
+$canwrite = $user->hasRight('auvoeur', 'report', 'write');
 
 $action = GETPOST('action', 'aZ09');
 $tab = GETPOST('tab', 'aZ09') ?: 'form';
 $code = GETPOST('code', 'aZ09');
-$zehntage = GETPOSTISSET('zehntage') ? (bool) GETPOSTINT('zehntage') : (bool) getDolGlobalInt('EUR_ZEHNTAGE_DEFAULT', 1);
+$zehntage = GETPOSTISSET('zehntage') ? (bool) GETPOSTINT('zehntage') : (bool) getDolGlobalInt('AUVOEUR_ZEHNTAGE_DEFAULT', 1);
 
 /**
  * Period date from the date picker fields (xxxday/xxxmonth/xxxyear) or a Y-m-d parameter
@@ -148,7 +149,7 @@ if ($action == 'addmanual') {
 	$rawamount = trim(GETPOST('amount', 'alpha'));
 	$amount = price2num($rawamount, 'MT');
 	$note = GETPOST('note', 'alphanohtml');
-	$form = Eur::loadForm($year);
+	$form = AuvoEur::loadForm($year);
 	if (empty($form['codes'][$mcode]['line'])) {
 		setEventMessages('Unbekannter oder nicht im Formular vorhandener Code', null, 'errors');
 	} elseif (!preg_match('/^-?\s*[0-9][0-9.,\s]*$/', $rawamount) || !is_numeric($amount)) {
@@ -156,8 +157,8 @@ if ($action == 'addmanual') {
 		setEventMessages('Ungültiger Betrag: '.dol_escape_htmltag($rawamount), null, 'errors');
 	} else {
 		// One value per code and year: replace an existing one
-		$db->query("DELETE FROM ".$db->prefix()."eur_manual WHERE entity = ".((int) $conf->entity)." AND year = ".((int) $year)." AND code = '".$db->escape($mcode)."'");
-		$sql = "INSERT INTO ".$db->prefix()."eur_manual (entity, year, code, amount, note) VALUES (".((int) $conf->entity).", ".((int) $year).", '".$db->escape($mcode)."', ".((float) $amount).", '".$db->escape($note)."')";
+		$db->query("DELETE FROM ".$db->prefix()."auvoeur_manual WHERE entity = ".((int) $conf->entity)." AND year = ".((int) $year)." AND code = '".$db->escape($mcode)."'");
+		$sql = "INSERT INTO ".$db->prefix()."auvoeur_manual (entity, year, code, amount, note) VALUES (".((int) $conf->entity).", ".((int) $year).", '".$db->escape($mcode)."', ".((float) $amount).", '".$db->escape($note)."')";
 		if (!$db->query($sql)) {
 			setEventMessages($db->lasterror(), null, 'errors');
 		}
@@ -166,12 +167,12 @@ if ($action == 'addmanual') {
 	exit;
 }
 if ($action == 'deletemanual') {
-	$db->query("DELETE FROM ".$db->prefix()."eur_manual WHERE entity = ".((int) $conf->entity)." AND rowid = ".GETPOSTINT('rowid'));
+	$db->query("DELETE FROM ".$db->prefix()."auvoeur_manual WHERE entity = ".((int) $conf->entity)." AND rowid = ".GETPOSTINT('rowid'));
 	header("Location: ".$_SERVER["PHP_SELF"].'?'.$param.'&tab=manual');
 	exit;
 }
 
-$eur = new Eur($db);
+$eur = new AuvoEur($db);
 $eur->compute($year, $zehntage, $from, $to);
 $labels = $eur->codeLabels();
 
@@ -390,7 +391,7 @@ if ($tab == 'form') {
 	// Neutral and unassigned codes
 	print '<br>'.load_fiche_titre($langs->trans('EurNeutral'), '', '');
 	print '<table class="noborder centpercent"><tr class="liste_titre"><td>'.$langs->trans('EurCode').'</td><td>'.$langs->trans('Label').'</td><td class="right">EUR</td></tr>';
-	foreach (array('N_AV_KAUF', 'N_DARLEHEN', Eur::CODE_NZ_IN, Eur::CODE_NZ_OUT) as $c) {
+	foreach (array('N_AV_KAUF', 'N_DARLEHEN', AuvoEur::CODE_NZ_IN, AuvoEur::CODE_NZ_OUT) as $c) {
 		$v = $eur->codes[$c] ?? 0;
 		$cls = (strpos($c, 'NZ_') === 0 && $v != 0) ? ' class="error"' : '';
 		print '<tr class="oddeven"><td><a href="'.$_SERVER['PHP_SELF'].'?'.$param.'&tab=form&code='.$c.'#details">'.$c.'</a></td><td>'.dol_escape_htmltag($labels[$c] ?? $c).'</td><td class="right"'.$cls.'>'.eur_amount($v).'</td></tr>';
@@ -418,7 +419,7 @@ if ($tab == 'form') {
 		print '<tr class="liste_total"><td colspan="6">'.$langs->trans('Total').'</td><td class="right">'.eur_amount($total).'</td></tr>';
 		print '</table></div>';
 		if (strpos($code, 'NZ_') === 0) {
-			print '<br><div class="opacitymedium">Nicht kontierte Belegzeilen: <a href="'.DOL_URL_ROOT.'/accountancy/customer/list.php">Kunden</a> · <a href="'.DOL_URL_ROOT.'/accountancy/supplier/list.php">Lieferanten</a> · <a href="'.DOL_URL_ROOT.'/accountancy/expensereport/list.php">Spesen</a>. Konten ohne EÜR-Code: <a href="'.dol_buildpath('/eur/admin/setup.php', 1).'">Zuordnung</a>.</div>';
+			print '<br><div class="opacitymedium">Nicht kontierte Belegzeilen: <a href="'.DOL_URL_ROOT.'/accountancy/customer/list.php">Kunden</a> · <a href="'.DOL_URL_ROOT.'/accountancy/supplier/list.php">Lieferanten</a> · <a href="'.DOL_URL_ROOT.'/accountancy/expensereport/list.php">Spesen</a>. Konten ohne EÜR-Code: <a href="'.dol_buildpath('/auvoeur/admin/setup.php', 1).'">Zuordnung</a>.</div>';
 		}
 	}
 } elseif ($tab == 'checks') {

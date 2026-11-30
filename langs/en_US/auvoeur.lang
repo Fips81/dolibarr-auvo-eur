@@ -1,8 +1,8 @@
-# EÜR module – the module targets the German tax form, texts are German on purpose
-ModuleEurName = EÜR
-ModuleEurDesc = Einnahmenüberschussrechnung (Anlage EÜR) nach Zahlungen – Beta, ohne Gewähr
-Module500100Name = EÜR
-Module500100Desc = Einnahmenüberschussrechnung (Anlage EÜR) nach Zahlungen – Beta, ohne Gewähr
+# AuVo EÜR (based on dolibarr-eur by Michael Plas) – the module targets the German tax form, texts are German on purpose
+ModuleAuvoEurName = AuVo EÜR
+ModuleAuvoEurDesc = Einnahmenüberschussrechnung (Anlage EÜR) nach Zahlungen – Beta, ohne Gewähr
+Module194207Name = AuVo EÜR
+Module194207Desc = Einnahmenüberschussrechnung (Anlage EÜR) nach Zahlungen – Beta, ohne Gewähr
 MenuEur = EÜR (Anlage EÜR)
 EurSetup = Einstellungen EÜR
 EurReport = Anlage EÜR
@@ -30,10 +30,10 @@ EurLoadMapping = Standardzuordnung laden
 EurLoadMappingHelp = Legt die EÜR-Codes an und ordnet die Konten des mitgelieferten SKR03 und SKR04 zu. Bestehende Zuordnungen bleiben erhalten; ein erneutes Laden ist gefahrlos.
 EurEditMapping = Kontenzuordnung bearbeiten
 EurNoChart = Es ist noch kein Kontenrahmen geladen (Buchhaltung → Einstellungen → Kontenplan). Ohne Konten kann nichts zugeordnet werden.
-EUR_KU_YEARS = Kleinunternehmer-Jahre
-EUR_KU_YEARSTooltip = Kommagetrennte Jahre, in denen die Kleinunternehmerregelung (§ 19 UStG) galt, z. B. 2024,2025. In diesen Jahren gehen Umsätze in Zeile 12 und Ausgaben brutto in ihre Zeile.
-EUR_USTVA_DAUERFRIST = Dauerfristverlängerung für USt-Voranmeldungen
-EUR_USTVA_DAUERFRISTTooltip = Fälligkeit der Vorauszahlung einen Monat später (wirkt auf die 10-Tage-Regel).
-EUR_ZEHNTAGE_DEFAULT = 10-Tage-Regel standardmäßig anwenden
-EUR_ZEHNTAGE_DEFAULTTooltip = Voreinstellung der Abfrage im Report.
+AUVOEUR_KU_YEARS = Kleinunternehmer-Jahre
+AUVOEUR_KU_YEARSTooltip = Kommagetrennte Jahre, in denen die Kleinunternehmerregelung (§ 19 UStG) galt, z. B. 2024,2025. In diesen Jahren gehen Umsätze in Zeile 12 und Ausgaben brutto in ihre Zeile.
+AUVOEUR_USTVA_DAUERFRIST = Dauerfristverlängerung für USt-Voranmeldungen
+AUVOEUR_USTVA_DAUERFRISTTooltip = Fälligkeit der Vorauszahlung einen Monat später (wirkt auf die 10-Tage-Regel).
+AUVOEUR_ZEHNTAGE_DEFAULT = 10-Tage-Regel standardmäßig anwenden
+AUVOEUR_ZEHNTAGE_DEFAULTTooltip = Voreinstellung der Abfrage im Report.
 EurBeta = BETA – ohne Gewähr für die Korrektheit

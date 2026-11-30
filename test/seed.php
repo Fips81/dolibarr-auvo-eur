@@ -1,5 +1,6 @@
 <?php
 /* Copyright (C) 2026 Michael Plas (Michi91)
+ * Copyright (C) 2026 auvo-design <r.vogel@auvo-design.de> (AuVo EÜR, modified version)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -28,7 +29,7 @@ foreach (array($_SERVER['SCRIPT_FILENAME'] ?? '', __FILE__) as $start) {
 	}
 }
 if (!$htdocs || !file_exists($htdocs.'/master.inc.php')) {
-	fwrite(STDERR, "Dolibarr nicht gefunden. Skript über htdocs/custom/eur/test/ aufrufen oder DOLIBARR_HTDOCS setzen.\n");
+	fwrite(STDERR, "Dolibarr nicht gefunden. Skript über htdocs/custom/auvoeur/test/ aufrufen oder DOLIBARR_HTDOCS setzen.\n");
 	exit(2);
 }
 require $htdocs.'/master.inc.php';
@@ -144,9 +145,9 @@ foreach (array('ACCOUNTING_ACCOUNT_CUSTOMER_DEPOSIT' => '1718', 'SALARIES_ACCOUN
 }
 
 echo "4. Modul EÜR (legt Codes und Kontenzuordnung an)\n";
-$r = activateModule('modEur');
+$r = activateModule('modAuvoEur');
 if (!empty($r['errors'])) {
-	fail('modEur: '.implode(', ', $r['errors']));
+	fail('modAuvoEur: '.implode(', ', $r['errors']));
 }
 // Modules were enabled during this run: reload their settings (output dirs etc.)
 $conf->setValues($db);
@@ -455,6 +456,6 @@ if ($disc->link_to_invoice(0, $fb->id) <= 0) {
 pay('2025-08-20', $fb->id, 495);
 
 // T12 manual value
-q("INSERT INTO ".$p."eur_manual (entity, year, code, amount, note) VALUES (".$e.", 2025, 'A_HOMEOFFICE', 720, '120 Tage × 6 €')");
+q("INSERT INTO ".$p."auvoeur_manual (entity, year, code, amount, note) VALUES (".$e.", 2025, 'A_HOMEOFFICE', 720, '120 Tage × 6 €')");
 
 echo "Fertig.\n";

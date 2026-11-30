@@ -1,5 +1,6 @@
 <?php
 /* Copyright (C) 2026 Michael Plas (Michi91)
+ * Copyright (C) 2026 auvo-design <r.vogel@auvo-design.de> (AuVo EÜR, modified version)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -8,8 +9,8 @@
  */
 
 /**
- * \file    eur/class/eur.class.php
- * \ingroup eur
+ * \file    auvoeur/class/eur.class.php
+ * \ingroup auvoeur
  * \brief   Cash-basis computation of the Anlage EÜR (§ 4 Abs. 3 EStG)
  *
  * Data source are payments, never the ledger (the ledger is dated by invoice date).
@@ -24,7 +25,7 @@
 /**
  * EÜR computation
  */
-class Eur
+class AuvoEur
 {
 	/** @var DoliDB */
 	public $db;
@@ -272,8 +273,8 @@ class Eur
 		$this->year = (int) substr($this->dateTo, 0, 4);
 		// Manual values are yearly values: only for a period of exactly twelve months
 		$this->fullYear = (date('Y-m-d', strtotime($this->dateFrom.' +1 year -1 day')) == $this->dateTo);
-		$this->zehntage = ($zehntage === null) ? (bool) getDolGlobalInt('EUR_ZEHNTAGE_DEFAULT', 1) : (bool) $zehntage;
-		$this->kuYears = array_map('intval', array_filter(array_map('trim', explode(',', getDolGlobalString('EUR_KU_YEARS')))));
+		$this->zehntage = ($zehntage === null) ? (bool) getDolGlobalInt('AUVOEUR_ZEHNTAGE_DEFAULT', 1) : (bool) $zehntage;
+		$this->kuYears = array_map('intval', array_filter(array_map('trim', explode(',', getDolGlobalString('AUVOEUR_KU_YEARS')))));
 		$this->ku = in_array($this->year, $this->kuYears);
 		$this->form = self::loadForm($this->year);
 		$this->codes = $this->details = $this->channels = $this->checks = $this->lines = $this->pools = array();
@@ -324,7 +325,7 @@ class Eur
 		$sql = "SELECT c.code, a.rowid, a.account_number, a.fk_pcg_version";
 		$sql .= " FROM ".$this->db->prefix()."accounting_category_account as ca";
 		$sql .= " INNER JOIN ".$this->db->prefix()."c_accounting_category as c ON c.rowid = ca.fk_accounting_category AND c.active = 1";
-		$sql .= " INNER JOIN ".$this->db->prefix()."c_accounting_report as r ON r.rowid = c.fk_report AND r.code = 'EUR' AND r.entity = ".((int) $conf->entity);
+		$sql .= " INNER JOIN ".$this->db->prefix()."c_accounting_report as r ON r.rowid = c.fk_report AND r.code = 'AUVOEUR' AND r.entity = ".((int) $conf->entity);
 		$sql .= " INNER JOIN ".$this->db->prefix()."accounting_account as a ON a.rowid = ca.fk_accounting_account";
 		$sql .= " WHERE c.entity = ".((int) $conf->entity);
 		$resql = $this->db->query($sql);
@@ -717,7 +718,7 @@ class Eur
 		$sql .= " WHERE t.entity IN (".getEntity('tax').")";
 		$sql .= " AND pv.datep BETWEEN '".$from."' AND '".$to."'";
 		$resql = $this->db->query($sql);
-		$dauerfrist = (bool) getDolGlobalInt('EUR_USTVA_DAUERFRIST');
+		$dauerfrist = (bool) getDolGlobalInt('AUVOEUR_USTVA_DAUERFRIST');
 		while ($resql && ($obj = $this->db->fetch_object($resql))) {
 			$datep = $this->db->jdate($obj->datep, true);
 			$datev = $this->db->jdate($obj->datev, true);
@@ -861,7 +862,7 @@ class Eur
 		if (!$this->fullYear) {
 			return;
 		}
-		$sql = "SELECT rowid, code, amount, note FROM ".$this->db->prefix()."eur_manual WHERE entity = ".((int) $conf->entity)." AND year = ".((int) $this->year)." ORDER BY code";
+		$sql = "SELECT rowid, code, amount, note FROM ".$this->db->prefix()."auvoeur_manual WHERE entity = ".((int) $conf->entity)." AND year = ".((int) $this->year)." ORDER BY code";
 		$resql = $this->db->query($sql);
 		while ($resql && ($obj = $this->db->fetch_object($resql))) {
 			$this->manual[] = array('rowid' => (int) $obj->rowid, 'code' => $obj->code, 'amount' => (float) $obj->amount, 'note' => $obj->note);
@@ -974,7 +975,7 @@ class Eur
 		$items = array();
 		$sql = "SELECT a.account_number, a.fk_pcg_version, COUNT(DISTINCT c.code) as nb FROM ".$p."accounting_category_account as ca";
 		$sql .= " INNER JOIN ".$p."c_accounting_category as c ON c.rowid = ca.fk_accounting_category";
-		$sql .= " INNER JOIN ".$p."c_accounting_report as r ON r.rowid = c.fk_report AND r.code = 'EUR' AND r.entity = ".((int) $conf->entity);
+		$sql .= " INNER JOIN ".$p."c_accounting_report as r ON r.rowid = c.fk_report AND r.code = 'AUVOEUR' AND r.entity = ".((int) $conf->entity);
 		$sql .= " INNER JOIN ".$p."accounting_account as a ON a.rowid = ca.fk_accounting_account AND a.entity = ".((int) $conf->entity);
 		$sql .= " WHERE c.entity = ".((int) $conf->entity)." AND c.active = 1";
 		$sql .= " GROUP BY a.account_number, a.fk_pcg_version HAVING COUNT(DISTINCT c.code) > 1";
@@ -996,7 +997,7 @@ class Eur
 		}
 		$avkauf = $this->codes['N_AV_KAUF'] ?? 0;
 		if ($this->fullYear) {
-			$this->addCheck('C7', !($avkauf > 0 && !$hasAfa), 'warning', 'Anlagenkauf ohne eingetragene AfA', ($avkauf > 0 && !$hasAfa) ? array('Anschaffungen '.price($avkauf).' im Jahr, aber keine AfA als manueller Wert erfasst (Zeilen 31–34)') : array());
+			$this->addCheck('C7', !($avkauf > 0 && !$hasAfa), 'warning', 'Anlagenkauf ohne eingetragene AfA', ($avkauf > 0 && !$hasAfa) ? array('Anschaffungen '.price($avkauf).' im Jahr, aber keine AfA als manueller Wert erfasst (Zeilen '.($this->form['codes']['A_AFA_GRUND']['line'] ?? '').'–'.($this->form['codes']['A_SONDER_AFA']['line'] ?? '').')') : array());
 		} else {
 			$this->addCheck('C7', false, 'warning', 'Manuelle Jahreswerte (AfA, Pauschalen) nicht enthalten', array('Der Zeitraum umfasst keine zwölf Monate. Manuelle Werte sind Jahreswerte und werden nur bei einem vollen Wirtschaftsjahr eingerechnet.'));
 		}
@@ -1067,7 +1068,7 @@ class Eur
 
 		$labels = array();
 		$sql = "SELECT c.code, c.label FROM ".$this->db->prefix()."c_accounting_category as c";
-		$sql .= " INNER JOIN ".$this->db->prefix()."c_accounting_report as r ON r.rowid = c.fk_report AND r.code = 'EUR'";
+		$sql .= " INNER JOIN ".$this->db->prefix()."c_accounting_report as r ON r.rowid = c.fk_report AND r.code = 'AUVOEUR'";
 		$sql .= " WHERE c.entity = ".((int) $conf->entity)." ORDER BY c.position";
 		$resql = $this->db->query($sql);
 		while ($resql && ($obj = $this->db->fetch_object($resql))) {
