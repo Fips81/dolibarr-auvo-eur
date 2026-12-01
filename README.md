@@ -1,6 +1,6 @@
 # AuVo EÜR – Anlage EÜR für Dolibarr (Beta)
 
-[![Neueste Version](https://img.shields.io/github/v/release/Fips81/dolibarr-auvo-eur?include_prereleases&label=version&sort=semver)](https://github.com/Fips81/dolibarr-auvo-eur/releases/latest)
+[![Neueste Version](https://img.shields.io/github/v/release/auvo-erp/dolibarr-auvo-eur?include_prereleases&label=version&sort=semver)](https://github.com/auvo-erp/dolibarr-auvo-eur/releases/latest)
 
 Dolibarr-Modul, das die **Einnahmenüberschussrechnung nach § 4 Abs. 3 EStG** im Aufbau der amtlichen
 **Anlage EÜR** erstellt – als Bildschirm-Report mit Zeilennummern, PDF und CSV. Grundlage sind die in
@@ -10,8 +10,8 @@ AuVo EÜR ist eine weiterentwickelte Fassung von
 [dolibarr-eur](https://github.com/MichaelSalp/dolibarr-eur) von Michael Plas (Michi91), unter derselben
 Lizenz (GPL-3.0-or-later). Siehe [Herkunft](#herkunft).
 
-Passt zu [AuVo Rechnungsimport](https://github.com/Fips81/dolibarr-auvo-rechnungsimport) (Eingangsrechnungen
-erfassen) und [AuVo Bankimport](https://github.com/Fips81/dolibarr-auvo-bankimport) (Zahlungen aus dem
+Passt zu [AuVo Rechnungsimport](https://github.com/auvo-erp/dolibarr-auvo-rechnungsimport) (Eingangsrechnungen
+erfassen) und [AuVo Bankimport](https://github.com/auvo-erp/dolibarr-auvo-bankimport) (Zahlungen aus dem
 Kontoauszug): Erst wenn die Zahlung in Dolibarr steht, zählt sie in der EÜR.
 
 > [!WARNING]
@@ -60,7 +60,7 @@ Kontoauszug): Erst wenn die Zahlung in Dolibarr steht, zählt sie in der EÜR.
 
 **Variante A – ZIP über die Oberfläche**
 
-1. `module_auvoeur-X.Y.Z.zip` aus den [Releases](https://github.com/Fips81/dolibarr-auvo-eur/releases)
+1. `module_auvoeur-X.Y.Z.zip` aus den [Releases](https://github.com/auvo-erp/dolibarr-auvo-eur/releases)
    herunterladen (Dateinamen nicht ändern).
 2. In Dolibarr: *Start → Einstellungen → Module → Externes Modul bereitstellen* → ZIP hochladen.
 
@@ -68,7 +68,7 @@ Kontoauszug): Erst wenn die Zahlung in Dolibarr steht, zählt sie in der EÜR.
 
 ```bash
 cd /pfad/zu/dolibarr/htdocs/custom
-git clone https://github.com/Fips81/dolibarr-auvo-eur.git auvoeur
+git clone https://github.com/auvo-erp/dolibarr-auvo-eur.git auvoeur
 ```
 
 Der Ordner muss `auvoeur` heißen (Besitzer: Webserver-Benutzer, z. B. `www-data`).
@@ -200,7 +200,7 @@ Daten aus dem ursprünglichen Modul, Formular 2026, CI.
 - Michael Plas (Michi91) – ursprüngliches Modul dolibarr-eur
 - auvo-design – AuVo EÜR
 
-Fehler und Wünsche bitte als [GitHub-Issue](https://github.com/Fips81/dolibarr-auvo-eur/issues) melden.
+Fehler und Wünsche bitte als [GitHub-Issue](https://github.com/auvo-erp/dolibarr-auvo-eur/issues) melden.
 
 ## Lizenz
 
